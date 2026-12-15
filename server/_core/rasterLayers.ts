@@ -1,8 +1,17 @@
-import { crc32 } from "node:zlib";
-
 const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const invalid = () =>
   new Error("Image service returned invalid raster PNG layers");
+
+function crc32(value: Uint8Array): number {
+  let checksum = 0xffffffff;
+  for (const byte of value) {
+    checksum ^= byte;
+    for (let bit = 0; bit < 8; bit++) {
+      checksum = (checksum >>> 1) ^ (checksum & 1 ? 0xedb88320 : 0);
+    }
+  }
+  return (checksum ^ 0xffffffff) >>> 0;
+}
 
 /** Model limits and pixel decoding belong to the image service. Check the wire
  * representation before publishing: raw canonical base64 and intact PNG chunks.

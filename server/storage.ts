@@ -5,6 +5,7 @@
 //   persist only the object key in DB and issue short-lived signed URLs via storageGetSignedUrl(key, 300)
 //   after authenticating & authorizing the end-user in your backend.
 
+import { randomUUID } from "node:crypto";
 import { ENV } from "./_core/env";
 
 function getForgeConfig() {
@@ -34,7 +35,7 @@ function ensureSpacePrefix(relKey: string, prefix: "public/" | "private/"): stri
 }
 
 function appendHashSuffix(relKey: string): string {
-  const hash = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+  const hash = randomUUID().replace(/-/g, "").slice(0, 8);
   const lastDot = relKey.lastIndexOf(".");
   if (lastDot === -1) return `${relKey}_${hash}`;
   return `${relKey.slice(0, lastDot)}_${hash}${relKey.slice(lastDot)}`;
